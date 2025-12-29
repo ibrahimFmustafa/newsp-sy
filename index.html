@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewSP | محول الليرة السورية الجديد</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-color: #2563eb;
+            --success-bg: #f0fdf4;
+            --success-text: #16a34a;
+            --border: #e2e8f0;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+
+        body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-color); color: var(--text-primary); margin: 0; transition: 0.3s; padding-bottom: 50px; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 10%; background: var(--card-bg); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .logo { font-size: 1.5rem; font-weight: 800; text-decoration: none; color: var(--text-primary); }
+        .logo span { color: var(--accent-color); }
+        
+        .container { max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: var(--card-bg); padding: 2rem; border-radius: 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); position: relative; }
+        
+        .toggle-btn { background: var(--accent-color); color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; margin-bottom: 15px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        
+        .flex-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+        select, input { padding: 0.8rem; border: 1.5px solid var(--border); border-radius: 0.75rem; background: var(--bg-color); color: var(--text-primary); font-size: 1.1rem; }
+        select { flex: 1; cursor: pointer; }
+        input { flex: 2; width: 100%; font-weight: bold; }
+
+        .result-box { margin-top: 1rem; padding: 1.25rem; border-radius: 1rem; text-align: center; border: 1px solid var(--border); }
+        .highlight { background: var(--success-bg); border-color: var(--success-text); }
+        .result-box span { display: block; font-size: 1.75rem; font-weight: 800; margin-top: 0.25rem; }
+        .highlight span { color: var(--success-text); }
+
+        .footer-info { margin-top: 2rem; text-align: center; }
+        .official-links a { color: var(--accent-color); text-decoration: none; font-weight: 600; font-size: 0.9rem; display: inline-block; margin-bottom: 10px; }
+        .update-tag { font-size: 0.8rem; color: var(--text-secondary); }
+        .copy { font-size: 0.75rem; color: var(--text-secondary); margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px; }
+
+        .btn-icon { background: var(--bg-color); border: 1px solid var(--border); color: var(--text-primary); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+        @media (max-width: 480px) { .flex-row { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#" class="logo">New<span>SP</span></a>
+        <button id="themeToggle" class="btn-icon"><i class="fas fa-moon"></i></button>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <button class="toggle-btn" onclick="toggleDirection()">
+                <i class="fas fa-retweet"></i> <span id="modeText">تحويل من عملة أجنبية إلى سوري</span>
+            </button>
+
+            <div class="input-group">
+                <label id="inputLabel" style="font-size: 0.9rem; font-weight: bold;">أدخل المبلغ:</label>
+                <div class="flex-row">
+                    <select id="currencySelect" onchange="calculate()">
+                        <option value="USD">USD - دولار</option>
+                        <option value="EUR">EUR - يورو</option>
+                        <option value="SAR">SAR - ريال سعودي</option>
+                        <option value="TRY">TRY - ليرة تركي</option>
+                        <option value="AED">AED - درهم إماراتي</option>
+                        <option value="JOD">JOD - دينار أردني</option>
+                        <option value="EGP">EGP - جنيه مصري</option>
+                    </select>
+                    <input type="number" id="amountInput" placeholder="0.00" oninput="calculate()">
+                </div>
+            </div>
+
+            <div class="result-box" id="secondaryBox">
+                <small id="secondaryLabel">بالليرة السورية القديمة</small>
+                <span id="secondaryResult">0</span>
+            </div>
+
+            <div class="result-box highlight">
+                <small id="primaryLabel">بالليرة السورية الجديدة (2026)</small>
+                <span id="primaryResult">0</span>
+            </div>
+            
+            <p id="rateDisplay" style="text-align: center; font-size: 0.8rem; margin-top: 15px; color: var(--text-secondary);"></p>
+        </div>
+
+        <div class="footer-info">
+            <div class="official-links">
+                <a href="https://cb.gov.sy/" target="_blank">
+                    <i class="fas fa-university"></i> المصرف المركزي السوري (النشرة الرسمية)
+                </a>
+            </div>
+            <p class="update-tag">تاريخ النشرة: <span id="lastUpdate"></span></p>
+            <p class="copy">© 2025 جميع الحقوق محفوظة - NewSP</p>
+        </div>
+    </div>
+
+    <script>
+        // أسعار المبيع حسب نشرة دمشق 29-12-2025
+        const exchangeRates = {
+            "USD": 11830, "EUR": 13939, "TRY": 276,
+            "SAR": 3154, "AED": 3221, "EGP": 248, "JOD": 16697
+        };
+
+        let isReverse = false; // اتجاه التحويل
+
+        function toggleDirection() {
+            isReverse = !isReverse;
+            const modeText = document.getElementById('modeText');
+            const inputLabel = document.getElementById('inputLabel');
+            const primaryLabel = document.getElementById('primaryLabel');
+            const secondaryLabel = document.getElementById('secondaryLabel');
+
+            if (isReverse) {
+                modeText.innerText = "تحويل من ليرة جديدة إلى أجنبي";
+                inputLabel.innerText = "أدخل المبلغ بالليرة السورية الجديدة:";
+                primaryLabel.innerText = "القيمة بالعملة الأجنبية";
+                secondaryLabel.innerText = "ما يعادل بالليرة القديمة";
+            } else {
+                modeText.innerText = "تحويل من عملة أجنبية إلى سوري";
+                inputLabel.innerText = "أدخل المبلغ بالعملة الأجنبية:";
+                primaryLabel.innerText = "بالليرة السورية الجديدة (2026)";
+                secondaryLabel.innerText = "بالليرة السورية القديمة";
+            }
+            calculate();
+        }
+
+        function calculate() {
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            const currency = document.getElementById('currencySelect').value;
+            const rate = exchangeRates[currency];
+
+            if (isNaN(amount) || amount <= 0) {
+                document.getElementById('primaryResult').innerText = "0";
+                document.getElementById('secondaryResult').innerText = "0";
+                return;
+            }
+
+            if (!isReverse) {
+                // من أجنبي إلى سوري
+                const oldSyp = amount * rate;
+                const newSyp = oldSyp / 100;
+                document.getElementById('secondaryResult').innerText = Math.round(oldSyp).toLocaleString() + " ل.س";
+                document.getElementById('primaryResult').innerText = Math.round(newSyp).toLocaleString() + " ل.س جديدة";
+            } else {
+                // من سوري جديد إلى أجنبي
+                const amountInOld = amount * 100;
+                const foreignVal = amountInOld / rate;
+                document.getElementById('secondaryResult').innerText = Math.round(amountInOld).toLocaleString() + " ل.س قديمة";
+                document.getElementById('primaryResult').innerText = foreignVal.toFixed(2) + " " + currency;
+            }
+
+            document.getElementById('rateDisplay').innerText = `سعر الصرف المعتمد: 1 ${currency} = ${rate.toLocaleString()} ل.س`;
+        }
+
+        // الوضع الليلي
+        document.getElementById('themeToggle').onclick = function() {
+            const theme = document.documentElement.getAttribute('data-theme');
+            const newTheme = theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            this.innerHTML = newTheme === 'light' ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+        };
+
+        window.onload = () => {
+            document.getElementById('lastUpdate').innerText = "29 ديسمبر 2025";
+            calculate();
+        };
+    </script>
+</body>
+</html>
